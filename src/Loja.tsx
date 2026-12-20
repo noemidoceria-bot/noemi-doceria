@@ -121,7 +121,7 @@ export default function Loja({ natal = false }: { natal?: boolean }) {
   const atual = vitrine[idx]
   useEffect(() => {
     const m = document.querySelector('meta[name=theme-color]')
-    if (m && atual) m.setAttribute('content', solido ? '#2A130B' : atual.cor_fundo)
+    if (m) m.setAttribute('content', '#FFF6EC')
   }, [atual, solido])
 
   // trava a rolagem com ficha aberta
@@ -211,7 +211,6 @@ export default function Loja({ natal = false }: { natal?: boolean }) {
 
   const hr = config ? statusHorario(config.horarios) : null
   const visiveis = grade.filter(p => !filtro || p.tipo === filtro)
-  const fg = solido ? CLARO : atual?.cor_texto || CLARO
   const horariosTexto = config ? resumoHorarios(config.horarios) : ''
 
   return (
@@ -223,8 +222,8 @@ export default function Loja({ natal = false }: { natal?: boolean }) {
         </div>
       )}
 
-      <header className={'top' + (solido ? ' solid' : '')} style={{ ['--fg' as string]: fg }}>
-        <a className="brand" href="#"><img src="/logo.webp" alt="" /><span>Noemi Pereira<small>Doceria</small></span></a>
+      <header className="top">
+        <a className="brand" href="#" onClick={e => { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }) }}><img src="/logo.webp" alt="" /><span>Noemi Doceria</span></a>
         <button key={pulo} ref={bolsa} className={'bag' + (pulo ? ' bump' : '')} onClick={abrirSacola} aria-label="Abrir sacola">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 7h12l-1 13H7L6 7z" /><path d="M9 7a3 3 0 0 1 6 0" /></svg>
           <span>{sacola.length ? brl(total) : 'Sacola'}</span>
@@ -247,18 +246,18 @@ export default function Loja({ natal = false }: { natal?: boolean }) {
                     <div className="price"><small>a partir de</small>{brl(menorPreco(p))}</div>
                     <button className="cta" onClick={() => abrir(p)}>Quero esse</button>
                   </div>
+                  <div className="nav2">
+                    <div className={'dots' + (parado ? ' stop' : '')}>
+                      {vitrine.map((q, j) => <button key={q.id + (j === idx ? idx : '')} className={j === idx ? 'on' : ''} aria-label={q.nome} onClick={() => { setParado(true); irPara(j) }} />)}
+                    </div>
+                    <div className="arrows">
+                      <button onClick={() => { setParado(true); passo(-1) }} aria-label="Anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M15 5l-7 7 7 7" /></svg></button>
+                      <button onClick={() => { setParado(true); passo(1) }} aria-label="Próximo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M9 5l7 7-7 7" /></svg></button>
+                    </div>
+                  </div>
                 </div>
               </article>
             ))}
-          </div>
-          <div className="nav">
-            <div className={'dots' + (parado ? ' stop' : '')}>
-              {vitrine.map((p, i) => <button key={p.id + idx} className={i === idx ? 'on' : ''} aria-label={p.nome} onClick={() => { setParado(true); irPara(i) }} />)}
-            </div>
-            <div className="arrows">
-              <button onClick={() => { setParado(true); passo(-1) }} aria-label="Anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M15 5l-7 7 7 7" /></svg></button>
-              <button onClick={() => { setParado(true); passo(1) }} aria-label="Próximo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M9 5l7 7-7 7" /></svg></button>
-            </div>
           </div>
         </section>
       )}
