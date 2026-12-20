@@ -184,10 +184,10 @@ export default function Loja({ natal = false }: { natal?: boolean }) {
     if (!form.nm.trim()) { setErroNome(true); document.getElementById('nm')?.focus(); return }
     const itens = sacola.map(i => {
       const p = porId(i.id)!
-      return { produto: p.nome, tamanho: p.tamanhos[i.v].nome, sabor: i.f, qtd: i.q, preco: p.tamanhos[i.v].preco * i.q }
+      return { produto: p.nome, tamanho: p.tamanhos[i.v].nome, sabor: i.f, qtd: i.q, preco: p.tamanhos[i.v].preco * i.q, foto: p.foto_url ? new URL(p.foto_url, location.origin).href : null }
     })
     let t = 'Oi, Noemi! Quero fazer um pedido:\n\n'
-    itens.forEach(i => { t += `${i.qtd}x ${i.produto} (${i.tamanho}${i.sabor ? ', ' + i.sabor : ''}): ${brl(i.preco)}\n` })
+    itens.forEach(i => { t += `${i.qtd}x ${i.produto} (${i.tamanho}${i.sabor ? ', ' + i.sabor : ''}): ${brl(i.preco)}\n${i.foto ? `Foto: ${i.foto}\n` : ''}\n` })
     t += `\n*Total: ${brl(total)}*\n\nNome: ${form.nm.trim()}\n${modo}`
     if (form.dt.trim()) t += `\nPra quando: ${form.dt.trim()}`
     if (modo === 'Quero entrega' && form.ad.trim()) t += `\nEndereço: ${form.ad.trim()}`
@@ -199,7 +199,7 @@ export default function Loja({ natal = false }: { natal?: boolean }) {
       endereco: modo === 'Quero entrega' ? form.ad.trim() || null : null,
       quando: form.dt.trim() || null,
       observacao: form.ob.trim() || null,
-      itens, total
+      itens: itens.map(({ foto: _f, ...resto }) => resto), total
     }).then(() => {})
     window.open(`https://wa.me/${config.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(t)}`, '_blank')
   }
