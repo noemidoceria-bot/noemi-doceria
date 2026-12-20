@@ -7,6 +7,8 @@ import { TRENO, LUZES, LACO, ESTRELA } from './natalArte'
 type ItemSacola = { k: string; id: string; v: number; f: string | null; q: number }
 type Escolha = { p: Produto; v: number | null; f: string | null; q: number }
 
+// Animações de Natal (neve, trenó, pisca-pisca e abertura) nos dois catálogos. Depois do Natal, troque pra false.
+const ANIMACAO_NATAL = true
 const CHAVE_SACOLA = 'noemi_sacola_v1'
 const ESTRELAS: [number, number, number][] = [[14, 18, 0], [82, 22, .6], [24, 74, 1.1], [76, 68, .3], [50, 12, 1.6], [8, 46, .9], [92, 50, 1.3], [62, 86, .4]]
 const ESCURO = '#3B1D11'
@@ -17,6 +19,7 @@ function lerSacola(): ItemSacola[] {
 }
 
 export default function Loja({ natal = false }: { natal?: boolean }) {
+  const festa = natal || ANIMACAO_NATAL
   const [produtos, setProdutos] = useState<Produto[] | null>(null)
   const [config, setConfig] = useState<Config | null>(null)
   const [erro, setErro] = useState(false)
@@ -214,9 +217,9 @@ export default function Loja({ natal = false }: { natal?: boolean }) {
   return (
     <>
       {intro && (
-        <div className={'intro' + (natal ? ' natal' : '')} aria-hidden="true">
-          {natal && <div className="stars">{ESTRELAS.map(([x, y, d], i) => <i key={i} style={{ left: x + '%', top: y + '%', animationDelay: d + 's' }} />)}</div>}
-          <div><img src="/logo.webp" alt="" /><div>Noemi Pereira<small>Doceria</small>{natal && <span className="fn">Feliz Natal</span>}</div></div>
+        <div className={'intro' + (festa ? ' natal' : '')} aria-hidden="true">
+          {festa && <div className="stars">{ESTRELAS.map(([x, y, d], i) => <i key={i} style={{ left: x + '%', top: y + '%', animationDelay: d + 's' }} />)}</div>}
+          <div><img src="/logo.webp" alt="" /><div>Noemi Pereira<small>Doceria</small>{festa && <span className="fn">Feliz Natal</span>}</div></div>
         </div>
       )}
 
@@ -230,7 +233,7 @@ export default function Loja({ natal = false }: { natal?: boolean }) {
 
       {vitrine.length > 0 && (
         <section className="show" aria-label="Destaques" style={{ ['--fg' as string]: atual?.cor_texto }}>
-          {natal && <>
+          {festa && <>
             <div className="sleigh" aria-hidden="true" dangerouslySetInnerHTML={{ __html: TRENO }} />
             <Neve />
           </>}
@@ -264,7 +267,7 @@ export default function Loja({ natal = false }: { natal?: boolean }) {
       )}
 
       <section className="menu" id="cardapio" style={!vitrine.length ? { paddingTop: 100 } : undefined}>
-        {natal && <div className="lights" aria-hidden="true" dangerouslySetInnerHTML={{ __html: LUZES }} />}
+        {festa && <div className="lights" aria-hidden="true" dangerouslySetInnerHTML={{ __html: LUZES }} />}
         <div className="wrap">
           <h3>Cardápio</h3>
           <p className="lead">Tudo feito pela Noemi, sob encomenda. Escolha, monte sua sacola e mande pelo WhatsApp.</p>
@@ -289,7 +292,7 @@ export default function Loja({ natal = false }: { natal?: boolean }) {
                 </div>
               </div>
             )}
-            <h5 className="d" style={{ fontSize: 28, marginTop: 38 }}>Todos os doces</h5>
+            <h5 className="d" style={{ fontSize: 28, marginTop: 38 }}>Todo o cardápio</h5>
           </>}
 
           {!produtos ? <p className="lead" style={{ marginTop: 30 }}>Carregando os doces…</p> : (
@@ -336,7 +339,7 @@ export default function Loja({ natal = false }: { natal?: boolean }) {
           )}
         </div>
         <footer>
-          {natal && <span className="fn">Feliz Natal e um doce Ano Novo</span>}
+          {festa && <span className="fn">Feliz Natal e um feliz Ano Novo</span>}
           <img src="/logo.webp" alt="Noemi Pereira Doceria" />
           Noemi Pereira Doceria{config?.cidade ? `, ${config.cidade}` : ''}<br />
           {config?.instagram && <a href={`https://instagram.com/${config.instagram}`} target="_blank" rel="noopener">@{config.instagram}</a>}
@@ -344,7 +347,7 @@ export default function Loja({ natal = false }: { natal?: boolean }) {
         </footer>
       </section>
 
-      <div className={'bar' + (sacola.length && !aberto ? ' vis' : '')}>
+      <div className={'bar' + (sacola.length && total > 0 && !aberto ? ' vis' : '')}>
         <span>Total {brl(total)}</span><button onClick={abrirSacola}>Ver sacola</button>
       </div>
 
@@ -360,7 +363,7 @@ export default function Loja({ natal = false }: { natal?: boolean }) {
             <button className="x" onClick={fechar} aria-label="Fechar">×</button>
             <div className="body" style={{ padding: '34px 20px 30px', textAlign: 'center' }}>
               <h2 className="d" style={{ fontSize: 30 }}>Sua sacola está vazia</h2>
-              <p className="note" style={{ margin: '8px 0 20px' }}>Escolha um pudim ou bolo pra começar.</p>
+              <p className="note" style={{ margin: '8px 0 20px' }}>Escolha alguma coisa do cardápio pra começar.</p>
               <button className="go" style={{ margin: '0 auto', padding: '15px 24px', justifyContent: 'center' }} onClick={() => { fechar(); document.getElementById('cardapio')?.scrollIntoView({ behavior: 'smooth' }) }}>Ver cardápio</button>
             </div>
           </>
