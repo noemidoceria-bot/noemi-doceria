@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { supabase, brl, menorPreco, statusHorario, fmtHora, DIAS, type Produto, type Config } from './supabase'
 import './loja.css'
 import './natal.css'
-import { TRENO, LUZES, LACO, ESTRELA } from './natalArte'
+import { LUZES, LACO, ESTRELA } from './natalArte'
 
 type ItemSacola = { k: string; id: string; v: number; f: string | null; q: number }
 type Escolha = { p: Produto; v: number | null; f: string | null; q: number }
@@ -218,8 +218,6 @@ export default function Loja({ natal = false }: { natal?: boolean }) {
     <>
       {intro && (
         <div className={'intro' + (festa ? ' natal' : '')} aria-hidden="true">
-          {festa && <Neve />}
-          {festa && <div className="sleigh-intro" dangerouslySetInnerHTML={{ __html: TRENO }} />}
           {festa && <div className="stars">{ESTRELAS.map(([x, y, d], i) => <i key={i} style={{ left: x + '%', top: y + '%', animationDelay: d + 's' }} />)}</div>}
           <div><img src="/logo.webp" alt="" /><div>Noemi Pereira<small>Doceria</small>{festa && <span className="fn">Feliz Natal</span>}</div></div>
         </div>
@@ -235,6 +233,7 @@ export default function Loja({ natal = false }: { natal?: boolean }) {
 
       {vitrine.length > 0 && (
         <section className="show" aria-label="Destaques" style={{ ['--fg' as string]: atual?.cor_texto }}>
+          {festa && <Neve />}
           <div className="track" ref={trilho}>
             {vitrine.map((p, i) => (
               <article key={p.id} className={'slide' + (i === idx ? ' on' : '')} style={{ ['--bg' as string]: p.cor_fundo, ['--fg' as string]: p.cor_texto }}>
@@ -344,8 +343,6 @@ export default function Loja({ natal = false }: { natal?: boolean }) {
           <a className="zyon" href="https://zyoncodee.com.br" target="_blank" rel="noopener"><b>ZyonCode</b></a>
         </footer>
       </section>
-
-      {festa && <Neve fixo />}
 
       <div className={'bar' + (sacola.length && total > 0 && !aberto ? ' vis' : '')}>
         <span>Total {brl(total)}</span><button onClick={abrirSacola}>Ver sacola</button>
@@ -497,7 +494,7 @@ function Neve({ fixo = false }: { fixo?: boolean }) {
       return { x: Math.random() * W, y: Math.random() * H, r: big ? 4 + Math.random() * 4 : .8 + Math.random() * 2, big, s: big ? .35 + Math.random() * .5 : .25 + Math.random() * .7, d: Math.random() * 6.28, a: Math.random() * 6.28, o: .45 + Math.random() * .45 }
     })
     const quadro = () => {
-      if (!document.hidden) {
+      if (!document.hidden && (fixo || scrollY < innerHeight)) {
         x.clearRect(0, 0, W, H)
         for (const p of F) {
           p.y += p.s; p.d += .01; p.x += Math.sin(p.d) * .35
