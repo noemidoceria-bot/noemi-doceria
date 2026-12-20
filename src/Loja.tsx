@@ -55,7 +55,7 @@ export default function Loja({ natal = false }: { natal?: boolean }) {
       // remove da sacola itens que não existem mais
       setSacola(s => s.filter(i => { const p = lista.find(x => x.id === i.id); return p && p.tamanhos[i.v] }))
     })
-    const t = setTimeout(() => setIntro(false), 2500)
+    const t = setTimeout(() => setIntro(false), 2700)
     return () => clearTimeout(t)
   }, [])
 
@@ -218,6 +218,8 @@ export default function Loja({ natal = false }: { natal?: boolean }) {
     <>
       {intro && (
         <div className={'intro' + (festa ? ' natal' : '')} aria-hidden="true">
+          {festa && <Neve />}
+          {festa && <div className="sleigh-intro" dangerouslySetInnerHTML={{ __html: TRENO }} />}
           {festa && <div className="stars">{ESTRELAS.map(([x, y, d], i) => <i key={i} style={{ left: x + '%', top: y + '%', animationDelay: d + 's' }} />)}</div>}
           <div><img src="/logo.webp" alt="" /><div>Noemi Pereira<small>Doceria</small>{festa && <span className="fn">Feliz Natal</span>}</div></div>
         </div>
@@ -233,10 +235,6 @@ export default function Loja({ natal = false }: { natal?: boolean }) {
 
       {vitrine.length > 0 && (
         <section className="show" aria-label="Destaques" style={{ ['--fg' as string]: atual?.cor_texto }}>
-          {festa && <>
-            <div className="sleigh" aria-hidden="true" dangerouslySetInnerHTML={{ __html: TRENO }} />
-            <Neve />
-          </>}
           <div className="track" ref={trilho}>
             {vitrine.map((p, i) => (
               <article key={p.id} className={'slide' + (i === idx ? ' on' : '')} style={{ ['--bg' as string]: p.cor_fundo, ['--fg' as string]: p.cor_texto }}>
@@ -346,6 +344,8 @@ export default function Loja({ natal = false }: { natal?: boolean }) {
           <a className="zyon" href="https://zyoncodee.com.br" target="_blank" rel="noopener"><b>ZyonCode</b></a>
         </footer>
       </section>
+
+      {festa && <Neve fixo />}
 
       <div className={'bar' + (sacola.length && total > 0 && !aberto ? ' vis' : '')}>
         <span>Total {brl(total)}</span><button onClick={abrirSacola}>Ver sacola</button>
@@ -481,7 +481,7 @@ function resumoHorarios(h: Config['horarios']) {
   return grupos.map(g => `${g.de === g.ate ? nome(g.de) : nome(g.de) + ' a ' + DIAS[g.ate]}, das ${fmtHora(g.h[0])} às ${fmtHora(g.h[1])}.`).join(' ')
 }
 
-function Neve() {
+function Neve({ fixo = false }: { fixo?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const c = ref.current
@@ -497,7 +497,7 @@ function Neve() {
       return { x: Math.random() * W, y: Math.random() * H, r: big ? 4 + Math.random() * 4 : .8 + Math.random() * 2, big, s: big ? .35 + Math.random() * .5 : .25 + Math.random() * .7, d: Math.random() * 6.28, a: Math.random() * 6.28, o: .45 + Math.random() * .45 }
     })
     const quadro = () => {
-      if (!document.hidden && scrollY < innerHeight) {
+      if (!document.hidden) {
         x.clearRect(0, 0, W, H)
         for (const p of F) {
           p.y += p.s; p.d += .01; p.x += Math.sin(p.d) * .35
@@ -524,5 +524,5 @@ function Neve() {
     quadro()
     return () => { cancelAnimationFrame(raf); removeEventListener('resize', tamanho) }
   }, [])
-  return <canvas className="snow" ref={ref} aria-hidden="true" />
+  return <canvas className={'snow' + (fixo ? ' fixo' : '')} ref={ref} aria-hidden="true" />
 }
