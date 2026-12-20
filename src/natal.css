@@ -1,0 +1,40 @@
+/* ===== Natal ===== */
+:root{--gold:#E9C46A;--gold2:#C99A3B;--pine:#163A28;--berry:#9E1B2A}
+.snow{position:absolute;inset:0;z-index:3;pointer-events:none}
+.intro.natal{background:radial-gradient(120% 80% at 50% 30%,#1E4A33 0,#0F2619 70%)}
+.intro .fn{display:block;font-family:'Gloock',serif;font-style:italic;color:var(--gold);font-size:22px;margin-top:14px;letter-spacing:.01em}
+.intro .stars{position:absolute;inset:0;pointer-events:none}
+.intro .stars i{position:absolute;width:6px;height:6px;background:var(--gold);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);opacity:0;animation:tw 2.4s ease-in-out infinite}
+@keyframes tw{50%{opacity:1;transform:scale(1.6)}}
+.lights{position:relative;height:46px;margin:-40px 0 22px;overflow:visible;pointer-events:none}
+.lights svg{width:100%;height:46px;display:block}
+.bulb{animation:glow 2.8s ease-in-out infinite}
+@keyframes glow{0%,100%{opacity:.55}50%{opacity:1}}
+.xmas{position:relative;margin-top:26px;border-radius:24px;overflow:hidden;background:var(--berry);color:#FFF3E6;padding:22px 20px 22px 20px}
+.xmas:before{content:"";position:absolute;top:0;bottom:0;right:64px;width:16px;background:linear-gradient(90deg,var(--gold2),var(--gold),var(--gold2))}
+.xmas:after{content:"";position:absolute;left:0;right:0;top:50%;height:0}
+.xmas .bow{position:absolute;right:38px;top:-6px;width:68px}
+.xmas b{display:block;font-family:'Gloock',serif;font-weight:400;font-size:26px;line-height:1.05;max-width:13ch;color:#FFF3E6}
+.xmas p{margin-top:8px;max-width:30ch;font-size:14px;color:#F6D9CF}
+.ceia{margin-top:34px}
+.ceia h5{font-family:'Gloock',serif;font-weight:400;font-size:28px;display:flex;align-items:center;gap:10px}
+.ceia h5 svg{width:22px;height:22px}
+.ceia p.s{color:#CDB7A7;margin-top:4px;font-size:14px}
+.ceia .strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 18px 6px;margin:0 -18px;scrollbar-width:none}
+.ceia .strip::-webkit-scrollbar{display:none}
+.ceia .c{flex:0 0 62%;max-width:240px;scroll-snap-align:start;border-radius:22px;padding:12px;background:var(--bg);color:var(--fg);text-align:left;position:relative;overflow:hidden}
+.ceia .c img{width:100%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 14px 12px rgba(0,0,0,.3))}
+.ceia .c b{display:block;font-family:'Gloock',serif;font-weight:400;font-size:18px;line-height:1.1;margin-top:6px}
+.ceia .c small{font-weight:800;font-size:14px}
+.star-tag{position:absolute;top:12px;left:12px;z-index:2;display:inline-flex;align-items:center;gap:5px;background:rgba(255,248,236,.95);color:var(--berry);font-size:12px;font-weight:800;padding:5px 10px 5px 8px;border-radius:99px;box-shadow:0 4px 10px rgba(0,0,0,.12)}
+.star-tag svg{width:12px;height:12px}
+.tile.natal{box-shadow:inset 0 0 0 2px rgba(233,196,106,.55)}
+footer .fn{display:block;font-family:'Gloock',serif;font-style:italic;color:var(--gold);font-size:18px;margin-bottom:10px}
+
+.sleigh{position:absolute;left:0;top:max(74px,9svh);width:min(80vw,380px);z-index:2;pointer-events:none;opacity:0;animation:voo 15s linear 2.6s infinite;filter:drop-shadow(0 0 10px rgba(255,236,190,.55))}
+.sleigh svg{width:100%;height:auto;display:block;transform:scaleX(-1)}
+@keyframes voo{0%{opacity:0;transform:translate(-110%,40px) rotate(4deg)}4%{opacity:1}30%{transform:translate(45vw,-6px) rotate(-3deg)}55%{opacity:1;transform:translate(110vw,-30px) rotate(-6deg)}57%,100%{opacity:0;transform:translate(115vw,-30px)}}
+.sleigh .tr{animation:tw 1.2s ease-in-out infinite}
+.sleigh .leg{transform-box:fill-box;transform-origin:top center;animation:gal .45s ease-in-out infinite alternate}
+@keyframes gal{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+@media (prefers-reduced-motion:reduce){.snow{display:none}.bulb{animation:none;opacity:.9}.sleigh{display:none}}

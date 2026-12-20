@@ -40,6 +40,7 @@ export default function Admin() {
         <img src="/logo.webp" alt="" />
         <b>Painel da Noemi</b>
         <a href="/" target="_blank" rel="noopener">Ver loja</a>
+        <a href="/natal" target="_blank" rel="noopener">Ver Natal</a>
         <button onClick={() => supabase.auth.signOut()}>Sair</button>
       </header>
       <nav className="a-tabs">
@@ -147,7 +148,7 @@ function Pedidos() {
 const NOVO: Omit<Produto, 'id'> = {
   nome: '', descricao: '', tipo: 'pudim', palavra: '', chamada: '', cor_fundo: '#E3862C', cor_texto: '#2A130B',
   foto_url: null, recortada: true, tamanhos: [{ nome: 'Grande', detalhe: 'serve 12 pessoas', preco: 0 }], sabores: [],
-  destaque: false, ativo: true, ordem: 999
+  destaque: false, natal: false, ativo: true, ordem: 999
 }
 
 function Produtos() {
@@ -197,6 +198,7 @@ function Produtos() {
             <small>a partir de {brl(menorPreco(p))}</small><br />
             {!p.ativo && <span className="tag off">Escondido</span>}
             {p.destaque && <span className="tag star">Na vitrine</span>}
+            {p.natal && <span className="tag star">Natal</span>}
           </button>
           <label className="sw" style={{ border: 0, padding: 0, flex: 'none' }} title="Aparece no site">
             <input type="checkbox" checked={p.ativo} onChange={() => alternar(p, 'ativo')} aria-label="Aparece no site" />
@@ -335,6 +337,7 @@ function Editor({ produto, voltar }: { produto: Produto | Omit<Produto, 'id'>; v
 
       <div className="card">
         <label className="sw"><input type="checkbox" checked={p.ativo} onChange={e => up({ ativo: e.target.checked })} /><span>Aparece no site<small>Desmarque pra esconder sem apagar.</small></span></label>
+        <label className="sw"><input type="checkbox" checked={p.natal} onChange={e => up({ natal: e.target.checked })} /><span>Doce de Natal<small>Aparece em "Pra ceia de Natal" e com o selo Natal no catálogo de Natal.</small></span></label>
         {p.recortada && <label className="sw" style={{ border: 0 }}><input type="checkbox" checked={p.destaque} onChange={e => up({ destaque: e.target.checked })} /><span>Mostrar na vitrine do topo<small>A tela cheia que passa sozinha quando o site abre.</small></span></label>}
       </div>
 

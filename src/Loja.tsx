@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { supabase, brl, menorPreco, statusHorario, fmtHora, DIAS, type Produto, type Config } from './supabase'
 import './loja.css'
+import './natal.css'
+import { TRENO, LUZES, LACO, ESTRELA } from './natalArte'
 
 type ItemSacola = { k: string; id: string; v: number; f: string | null; q: number }
 type Escolha = { p: Produto; v: number | null; f: string | null; q: number }
 
 const CHAVE_SACOLA = 'noemi_sacola_v1'
+const ESTRELAS: [number, number, number][] = [[14, 18, 0], [82, 22, .6], [24, 74, 1.1], [76, 68, .3], [50, 12, 1.6], [8, 46, .9], [92, 50, 1.3], [62, 86, .4]]
 const ESCURO = '#3B1D11'
 const CLARO = '#FFF6EC'
 
@@ -13,7 +16,7 @@ function lerSacola(): ItemSacola[] {
   try { return JSON.parse(localStorage.getItem(CHAVE_SACOLA) || '[]') } catch { return [] }
 }
 
-export default function Loja() {
+export default function Loja({ natal = false }: { natal?: boolean }) {
   const [produtos, setProdutos] = useState<Produto[] | null>(null)
   const [config, setConfig] = useState<Config | null>(null)
   const [erro, setErro] = useState(false)
@@ -53,7 +56,12 @@ export default function Loja() {
     return () => clearTimeout(t)
   }, [])
 
-  const vitrine = useMemo(() => (produtos || []).filter(p => p.destaque && p.recortada && p.foto_url), [produtos])
+  const vitrine = useMemo(() => {
+    const v = (produtos || []).filter(p => p.destaque && p.recortada && p.foto_url)
+    // no catálogo de Natal, os doces de Natal aparecem primeiro na vitrine
+    return natal ? [...v.filter(p => p.natal), ...v.filter(p => !p.natal)] : v
+  }, [produtos, natal])
+  const ceia = useMemo(() => (produtos || []).filter(p => p.natal && p.foto_url), [produtos])
   const grade = useMemo(() => (produtos || []).filter(p => p.recortada && p.foto_url), [produtos])
   const lista = useMemo(() => (produtos || []).filter(p => !p.recortada || !p.foto_url), [produtos])
   const porId = (id: string) => produtos?.find(p => p.id === id)
@@ -206,8 +214,9 @@ export default function Loja() {
   return (
     <>
       {intro && (
-        <div className="intro" aria-hidden="true">
-          <div><img src="/logo.webp" alt="" /><div>Noemi Pereira<small>Doceria</small></div></div>
+        <div className={'intro' + (natal ? ' natal' : '')} aria-hidden="true">
+          {natal && <div className="stars">{ESTRELAS.map(([x, y, d], i) => <i key={i} style={{ left: x + '%', top: y + '%', animationDelay: d + 's' }} />)}</div>}
+          <div><img src="/logo.webp" alt="" /><div>Noemi Pereira<small>Doceria</small>{natal && <span className="fn">Feliz Natal</span>}</div></div>
         </div>
       )}
 
@@ -221,6 +230,10 @@ export default function Loja() {
 
       {vitrine.length > 0 && (
         <section className="show" aria-label="Destaques" style={{ ['--fg' as string]: atual?.cor_texto }}>
+          {natal && <>
+            <div className="sleigh" aria-hidden="true" dangerouslySetInnerHTML={{ __html: TRENO }} />
+            <Neve />
+          </>}
           <div className="track" ref={trilho}>
             {vitrine.map((p, i) => (
               <article key={p.id} className={'slide' + (i === idx ? ' on' : '')} style={{ ['--bg' as string]: p.cor_fundo, ['--fg' as string]: p.cor_texto }}>
@@ -251,10 +264,33 @@ export default function Loja() {
       )}
 
       <section className="menu" id="cardapio" style={!vitrine.length ? { paddingTop: 100 } : undefined}>
+        {natal && <div className="lights" aria-hidden="true" dangerouslySetInnerHTML={{ __html: LUZES }} />}
         <div className="wrap">
           <h3>Cardápio</h3>
           <p className="lead">Tudo feito pela Noemi, sob encomenda. Escolha, monte sua sacola e mande pelo WhatsApp.</p>
           {hr && <div className={'hours' + (hr.aberto ? ' open' : '')}><i></i><span>{hr.texto}</span></div>}
+
+          {natal && <>
+            <div className="xmas">
+              <span dangerouslySetInnerHTML={{ __html: LACO }} />
+              <b>Encomendas de Natal abertas</b>
+              <p>Garanta o doce da sua ceia. Peça com antecedência, porque nessa época a agenda da Noemi enche rápido.</p>
+            </div>
+            {ceia.length > 0 && (
+              <div className="ceia">
+                <h5><span style={{ color: 'var(--gold)' }} dangerouslySetInnerHTML={{ __html: ESTRELA }} />Pra ceia de Natal</h5>
+                <p className="s">Os doces que mais saem no fim de ano.</p>
+                <div className="strip">
+                  {ceia.map(p => (
+                    <button key={p.id} className="c" style={{ ['--bg' as string]: p.recortada ? p.cor_fundo : ESCURO, ['--fg' as string]: p.recortada ? p.cor_texto : CLARO }} onClick={() => abrir(p)}>
+                      <img src={p.foto_url!} alt="" loading="lazy" /><b>{p.nome}</b><small>{brl(menorPreco(p))}</small>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <h5 className="d" style={{ fontSize: 28, marginTop: 38 }}>Todos os doces</h5>
+          </>}
 
           {!produtos ? <p className="lead" style={{ marginTop: 30 }}>Carregando os doces…</p> : (
             <>
@@ -267,7 +303,8 @@ export default function Loja() {
               </div>
               <div className="grid">
                 {visiveis.map((p, i) => (
-                  <button key={p.id} className={'tile' + (i % 3 === 2 ? ' wide' : '')} style={{ ['--bg' as string]: p.cor_fundo, ['--fg' as string]: p.cor_texto }} onClick={() => abrir(p)}>
+                  <button key={p.id} className={'tile' + (i % 3 === 2 ? ' wide' : '') + (natal && p.natal ? ' natal' : '')} style={{ ['--bg' as string]: p.cor_fundo, ['--fg' as string]: p.cor_texto }} onClick={() => abrir(p)}>
+                    {natal && p.natal && <span className="star-tag"><span dangerouslySetInnerHTML={{ __html: ESTRELA }} />Natal</span>}
                     <img src={p.foto_url!} alt="" loading="lazy" />
                     <div className="t"><h4>{p.nome}</h4><div className="p"><small>a partir de </small>{brl(menorPreco(p))}</div></div>
                   </button>
@@ -299,6 +336,7 @@ export default function Loja() {
           )}
         </div>
         <footer>
+          {natal && <span className="fn">Feliz Natal e um doce Ano Novo</span>}
           <img src="/logo.webp" alt="Noemi Pereira Doceria" />
           Noemi Pereira Doceria{config?.cidade ? `, ${config.cidade}` : ''}<br />
           {config?.instagram && <a href={`https://instagram.com/${config.instagram}`} target="_blank" rel="noopener">@{config.instagram}</a>}
@@ -437,4 +475,50 @@ function resumoHorarios(h: Config['horarios']) {
   if (!grupos.length) return 'Só por encomenda.'
   const nome = (d: number) => DIAS[d][0].toUpperCase() + DIAS[d].slice(1)
   return grupos.map(g => `${g.de === g.ate ? nome(g.de) : nome(g.de) + ' a ' + DIAS[g.ate]}, das ${fmtHora(g.h[0])} às ${fmtHora(g.h[1])}.`).join(' ')
+}
+
+function Neve() {
+  const ref = useRef<HTMLCanvasElement>(null)
+  useEffect(() => {
+    const c = ref.current
+    if (!c || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const x = c.getContext('2d')!
+    const dpr = Math.min(2, devicePixelRatio || 1)
+    let W = 0, H = 0, raf = 0
+    const tamanho = () => { W = c.clientWidth; H = c.clientHeight; c.width = W * dpr; c.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0) }
+    tamanho()
+    addEventListener('resize', tamanho)
+    const F = Array.from({ length: 90 }, () => {
+      const big = Math.random() < .18
+      return { x: Math.random() * W, y: Math.random() * H, r: big ? 4 + Math.random() * 4 : .8 + Math.random() * 2, big, s: big ? .35 + Math.random() * .5 : .25 + Math.random() * .7, d: Math.random() * 6.28, a: Math.random() * 6.28, o: .45 + Math.random() * .45 }
+    })
+    const quadro = () => {
+      if (!document.hidden && scrollY < innerHeight) {
+        x.clearRect(0, 0, W, H)
+        for (const p of F) {
+          p.y += p.s; p.d += .01; p.x += Math.sin(p.d) * .35
+          if (p.y > H + 8) { p.y = -8; p.x = Math.random() * W }
+          if (p.big) {
+            p.a += .006
+            x.save(); x.translate(p.x, p.y); x.rotate(p.a)
+            x.strokeStyle = `rgba(255,255,255,${p.o})`; x.lineWidth = 1.1; x.lineCap = 'round'
+            for (let k = 0; k < 6; k++) {
+              x.rotate(1.0472); x.beginPath()
+              x.moveTo(0, 0); x.lineTo(0, p.r)
+              x.moveTo(0, p.r * .55); x.lineTo(p.r * .28, p.r * .8)
+              x.moveTo(0, p.r * .55); x.lineTo(-p.r * .28, p.r * .8)
+              x.stroke()
+            }
+            x.restore()
+          } else {
+            x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.283); x.fillStyle = `rgba(255,255,255,${p.o})`; x.fill()
+          }
+        }
+      }
+      raf = requestAnimationFrame(quadro)
+    }
+    quadro()
+    return () => { cancelAnimationFrame(raf); removeEventListener('resize', tamanho) }
+  }, [])
+  return <canvas className="snow" ref={ref} aria-hidden="true" />
 }

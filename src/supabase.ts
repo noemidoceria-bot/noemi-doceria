@@ -22,6 +22,7 @@ export type Produto = {
   tamanhos: Tamanho[]
   sabores: string[]
   destaque: boolean
+  natal: boolean
   ativo: boolean
   ordem: number
 }
