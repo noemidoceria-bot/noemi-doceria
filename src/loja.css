@@ -182,3 +182,5 @@ textarea.field{resize:none;height:72px}
 .pair small{font-weight:700;font-size:13px}
 @media (prefers-reduced-motion:reduce){.intro{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.stage img,.slide .info>*{opacity:1!important;transform:none!important}}
+footer .zyon{display:flex;width:fit-content;align-items:center;gap:5px;margin:22px auto 0;padding:8px 14px;border-radius:99px;border:1px solid #4A2C1F;color:#A48C7C;font-size:12px;text-decoration:none}
+footer .zyon b{color:#7CF0A0;font-weight:800;letter-spacing:.01em}
