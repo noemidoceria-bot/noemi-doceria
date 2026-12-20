@@ -340,7 +340,7 @@ export default function Loja({ natal = false }: { natal?: boolean }) {
           <img src="/logo.webp" alt="Noemi Pereira Doceria" />
           Noemi Pereira Doceria{config?.cidade ? `, ${config.cidade}` : ''}<br />
           {config?.instagram && <a href={`https://instagram.com/${config.instagram}`} target="_blank" rel="noopener">@{config.instagram}</a>}
-          <a className="zyon" href="https://zyoncodee.com.br" target="_blank" rel="noopener">Site feito pela <b>ZyonCode</b></a>
+          <a className="zyon" href="https://zyoncodee.com.br" target="_blank" rel="noopener"><b>ZyonCode</b></a>
         </footer>
       </section>
 
