@@ -273,7 +273,7 @@ function Editor({ produto, voltar }: { produto: Produto | Omit<Produto, 'id'>; v
         <textarea className="in" id="desc" value={p.descricao} onChange={e => up({ descricao: e.target.value })} placeholder="Conte do que é feito, em uma ou duas frases." />
         <label className="f" htmlFor="tipo">Tipo</label>
         <select className="in" id="tipo" value={p.tipo} onChange={e => up({ tipo: e.target.value as Produto['tipo'] })}>
-          <option value="pudim">Pudim</option><option value="bolo">Bolo</option><option value="outro">Outro</option>
+          <option value="pudim">Pudim</option><option value="bolo">Bolo</option><option value="biscoito">Biscoito</option><option value="outro">Outro</option>
         </select>
       </div>
 

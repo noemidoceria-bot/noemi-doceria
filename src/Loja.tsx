@@ -19,7 +19,7 @@ export default function Loja() {
   const [erro, setErro] = useState(false)
   const [idx, setIdx] = useState(0)
   const [parado, setParado] = useState(false)
-  const [filtro, setFiltro] = useState<'' | 'pudim' | 'bolo'>('')
+  const [filtro, setFiltro] = useState<'' | 'pudim' | 'bolo' | 'biscoito'>('')
   const [sacola, setSacola] = useState<ItemSacola[]>(lerSacola)
   const [escolha, setEscolha] = useState<Escolha | null>(null)
   const [verSacola, setVerSacola] = useState(false)
@@ -259,9 +259,11 @@ export default function Loja() {
           {!produtos ? <p className="lead" style={{ marginTop: 30 }}>Carregando os doces…</p> : (
             <>
               <div className="filt">
-                {([['', 'Tudo'], ['pudim', 'Pudins'], ['bolo', 'Bolos']] as const).map(([f, n]) => (
-                  <button key={f} className={filtro === f ? 'on' : ''} onClick={() => setFiltro(f)}>{n}</button>
-                ))}
+                {([['', 'Tudo'], ['pudim', 'Pudins'], ['bolo', 'Bolos'], ['biscoito', 'Biscoitos']] as const)
+                  .filter(([f]) => !f || grade.some(p => p.tipo === f))
+                  .map(([f, n]) => (
+                    <button key={f} className={filtro === f ? 'on' : ''} onClick={() => setFiltro(f)}>{n}</button>
+                  ))}
               </div>
               <div className="grid">
                 {visiveis.map((p, i) => (

@@ -12,7 +12,7 @@ export type Produto = {
   id: string
   nome: string
   descricao: string
-  tipo: 'pudim' | 'bolo' | 'outro'
+  tipo: 'pudim' | 'bolo' | 'biscoito' | 'outro'
   palavra: string
   chamada: string
   cor_fundo: string
